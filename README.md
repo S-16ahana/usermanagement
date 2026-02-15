@@ -81,29 +81,10 @@ address: z.string().trim().nonempty({ message: "Address is required" })
 
 The form and table will automatically render the new field.
 
-## Deployment
 
-### Vercel / Netlify
+
 
 1. Push the repo to GitHub
 2. Connect to Vercel or Netlify
 3. Set build command: `npm run build`
-4. Set output directory: `dist`
-
-### Switching API URL for Production
-
-Update the `baseURL` in `src/api/axiosInstance.ts` or use an environment variable:
-
-```ts
-baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000"
-```
-
-Then set `VITE_API_URL` in your deployment environment.
-
-## Design Decisions
-
-- **Configuration-driven form** — adding fields requires zero UI changes
-- **Custom hook pattern** — separates data logic from presentation
-- **Service layer** — all API calls centralized, easy to swap backends
-- **Axios interceptors** — centralized error handling
-- **shadcn/ui** — accessible, composable components with Tailwind
+4. Set output directory: `di
