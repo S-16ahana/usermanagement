@@ -1,73 +1,109 @@
-# Welcome to your Lovable project
+# CRUD User Management Application
 
-## Project info
+A production-ready React + TypeScript CRUD application for managing users with clean architecture, configuration-driven forms, and a mock REST API via json-server.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Tech Stack
 
-## How can I edit this code?
+- **React 18** (Vite)
+- **TypeScript**
+- **Axios** — HTTP client with interceptors
+- **React Hook Form** + **Zod** — form state & validation
+- **shadcn/ui** + **Tailwind CSS** — UI components & styling
+- **json-server** — mock REST API
 
-There are several ways of editing your application.
+## Setup Instructions
 
-**Use Lovable**
+```bash
+# 1. Install dependencies
+npm install
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+# 2. Start the mock API server (port 5000)
+npx json-server --watch db.json --port 5000
 
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+# 3. Start the dev server (in a separate terminal)
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+## API Endpoints
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+Base URL: `http://localhost:5000`
 
-**Use GitHub Codespaces**
+| Method | Endpoint      | Description       |
+|--------|---------------|-------------------|
+| GET    | /users        | Fetch all users   |
+| GET    | /users/:id    | Fetch single user |
+| POST   | /users        | Create user       |
+| PUT    | /users/:id    | Update user       |
+| DELETE | /users/:id    | Delete user       |
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Project Structure
 
-## What technologies are used for this project?
+```
+src/
+  api/
+    axiosInstance.ts      # Configured Axios instance
+    userService.ts        # CRUD service functions
+  components/
+    UserForm.tsx          # Configuration-driven form
+    UserTable.tsx         # User list table
+    ConfirmDialog.tsx     # Delete confirmation dialog
+  config/
+    userFormFields.ts     # Dynamic form field definitions
+  hooks/
+    useUsers.ts           # Custom hook for state & CRUD
+  types/
+    user.ts               # TypeScript interfaces
+  utils/
+    validationSchema.ts   # Zod validation schema
+```
 
-This project is built with:
+## Adding New Fields (Extensibility)
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+To add a new field (e.g., `address`), only 3 files need changes — **no UI code modifications**:
 
-## How can I deploy this project?
+### 1. Update field config (`src/config/userFormFields.ts`)
+```ts
+{ name: "address", label: "Address", type: "text", placeholder: "Enter address" }
+```
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+### 2. Update TypeScript interface (`src/types/user.ts`)
+```ts
+export interface User {
+  // ... existing fields
+  address: string;
+}
+```
 
-## Can I connect a custom domain to my Lovable project?
+### 3. Update Zod schema (`src/utils/validationSchema.ts`)
+```ts
+address: z.string().trim().nonempty({ message: "Address is required" })
+```
 
-Yes, you can!
+The form and table will automatically render the new field.
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## Deployment
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+### Vercel / Netlify
+
+1. Push the repo to GitHub
+2. Connect to Vercel or Netlify
+3. Set build command: `npm run build`
+4. Set output directory: `dist`
+
+### Switching API URL for Production
+
+Update the `baseURL` in `src/api/axiosInstance.ts` or use an environment variable:
+
+```ts
+baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000"
+```
+
+Then set `VITE_API_URL` in your deployment environment.
+
+## Design Decisions
+
+- **Configuration-driven form** — adding fields requires zero UI changes
+- **Custom hook pattern** — separates data logic from presentation
+- **Service layer** — all API calls centralized, easy to swap backends
+- **Axios interceptors** — centralized error handling
+- **shadcn/ui** — accessible, composable components with Tailwind
